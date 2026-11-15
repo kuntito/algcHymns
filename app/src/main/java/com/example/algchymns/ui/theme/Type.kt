@@ -26,3 +26,7 @@ val tsHush = baseStyle.copy(
 val tsOrionMono = tsOrion.copy(
     fontFamily = FontFamily.Monospace
 )
+
+val tsTodd = baseStyle.copy(
+    fontSize = 14.sp,
+)
