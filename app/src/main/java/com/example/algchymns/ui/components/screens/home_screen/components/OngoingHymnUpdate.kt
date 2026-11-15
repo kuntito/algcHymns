@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.sp
 import com.example.algchymns.R
 import com.example.algchymns.ui.components.util.PreviewColumn
 import com.example.algchymns.ui.components.util.blinkable
-import com.example.algchymns.ui.theme.colorIju
+import com.example.algchymns.ui.theme.colorLife
 import com.example.algchymns.ui.theme.tsOrion
 
 @Composable
@@ -42,7 +42,7 @@ fun OngoingHymnUpdate(
             Icon(
                 painter = painterResource(R.drawable.ic_update),
                 contentDescription = null,
-                tint = colorIju,
+                tint = colorLife,
                 modifier = Modifier
                     .size(80.dp)
                 ,
