@@ -18,13 +18,13 @@ import com.example.algchymns.ui.components.screens.home_screen.components.Ongoin
 import com.example.algchymns.ui.components.screens.home_screen.models.HymnSyncState
 import com.example.algchymns.ui.components.screens.home_screen.fragments.hymn_list_fragment.components.HymnList
 import com.example.algchymns.ui.components.util.PreviewColumn
-import com.example.algchymns.ui.components.util.buttons.AppOutlineButton
 
 @Composable
 fun HymnListFragment(
     hymnSyncState: HymnSyncState,
     retryHymnsDownload: () -> Unit,
     onHymnClick: (Hymn) -> Unit,
+    isRefreshingHymns: Boolean,
     modifier: Modifier = Modifier,
 ) {
     Box(
@@ -33,6 +33,11 @@ fun HymnListFragment(
             .fillMaxSize()
         ,
     ) {
+        if (isRefreshingHymns) {
+            OngoingHymnUpdate()
+            return@Box
+        }
+
         when(hymnSyncState) {
             HymnSyncState.Idle -> {
 
@@ -89,15 +94,15 @@ private fun HymnListFragmentPreview() {
     PreviewColumn(
         showWatermark = hymnSyncState is HymnSyncState.HymnsLoaded
     ){
-        AppOutlineButton(
-            text = "toggle hymn sync state",
-            onClick = ::toggleSyncState
-        )
-
-        HymnListFragment(
-            retryHymnsDownload = {},
-            hymnSyncState = hymnSyncState,
-            onHymnClick = { _ -> }
-        )
+//        AppOutlineButton(
+//            text = "toggle hymn sync state",
+//            onClick = ::toggleSyncState
+//        )
+//
+//        HymnListFragment(
+//            retryHymnsDownload = {},
+//            hymnSyncState = hymnSyncState,
+//            onHymnClick = { _ -> }
+//        )
     }
 }

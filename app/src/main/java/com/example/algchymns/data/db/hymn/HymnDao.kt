@@ -41,4 +41,17 @@ interface HymnDao {
         )
     """)
     suspend fun searchForHymns(query: String): List<HymnWithVersesEntity>
+
+    @Query("DELETE FROM hymn_verses")
+    suspend fun deleteAllVerses()
+
+    @Query("DELETE FROM hymns")
+    suspend fun deleteAllHymns()
+
+    @Transaction
+    suspend fun replaceAllHymnsWithVerses(hymns: List<Hymn>) {
+        deleteAllVerses()
+        deleteAllHymns()
+        insertHymnsWithVerses(hymns)
+    }
 }

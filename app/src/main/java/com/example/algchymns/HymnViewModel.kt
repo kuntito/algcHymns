@@ -3,23 +3,26 @@ package com.example.algchymns
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.algchymns.data.db.hymn.toHymn
+import com.example.algchymns.data.models.AppEvent
+import com.example.algchymns.data.models.HymnEvent
 import com.example.algchymns.data.remote.response_models.Hymn
 import com.example.algchymns.data.repo.AlgcRepo
 import com.example.algchymns.ui.components.screens.home_screen.fragments.hymn_search_fragment.models.HymnSearchFragmentState
 import com.example.algchymns.ui.components.screens.home_screen.models.HomeFragmentsState
 import com.example.algchymns.ui.components.screens.home_screen.models.HymnSyncState
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
 class HymnViewModel(
     private val repo: AlgcRepo,
 ): ViewModel() {
+
+    private val eventChannel = Channel<AppEvent>()
+    val appEventsFlow = eventChannel.receiveAsFlow()
 
     private val _hymnSyncState = MutableStateFlow<HymnSyncState>(
         HymnSyncState.Idle
@@ -39,6 +42,10 @@ class HymnViewModel(
     )
     val hymnSearchFragmentState: StateFlow<HymnSearchFragmentState>
         get() = _hymnSearchFragmentState
+
+    private val _isRefreshingHymns = MutableStateFlow(false)
+    val isRefreshingHymns: StateFlow<Boolean>
+        get() = _isRefreshingHymns
 
     fun onHymnClick(hymn: Hymn) {
         _homeFragmentsState.value = HomeFragmentsState.HymnLyrics(hymn)
@@ -113,6 +120,33 @@ class HymnViewModel(
             } else {
                 _hymnSearchFragmentState.value = HymnSearchFragmentState.NoSearchResults
             }
+        }
+    }
+
+    private var refreshJob: Job? = null
+    fun refreshHymns() {
+        if (refreshJob?.isActive == true) return
+
+        refreshJob = viewModelScope.launch {
+            _isRefreshingHymns.value = true
+
+            val refreshedHymns = repo.refreshHymns()
+
+            if (refreshedHymns == null) {
+                _isRefreshingHymns.value = false
+                eventChannel.trySend(
+                    HymnEvent.RefreshEvent.Failed(
+                        "refresh failed, try again."
+                    )
+                )
+                return@launch
+            }
+
+            _hymnSyncState.value = HymnSyncState.HymnsLoaded(
+                hymns = refreshedHymns.map { it.toHymn() }
+            )
+            _isRefreshingHymns.value = false
+            eventChannel.trySend(HymnEvent.RefreshEvent.Success)
         }
     }
 }

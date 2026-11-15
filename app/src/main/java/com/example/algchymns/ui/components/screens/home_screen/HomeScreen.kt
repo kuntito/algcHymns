@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.algchymns.HymnViewModel
+import com.example.algchymns.data.models.HymnEvent
 import com.example.algchymns.data.remote.response_models.Hymn
 import com.example.algchymns.ui.components.screens.home_screen.components.HomeScreenTopBar
 import com.example.algchymns.ui.components.screens.home_screen.fragments.hymn_list_fragment.HymnListFragment
@@ -26,8 +27,15 @@ import com.example.algchymns.ui.components.screens.home_screen.fragments.hymn_ly
 import com.example.algchymns.ui.components.screens.home_screen.fragments.hymn_search_fragment.models.HymnSearchFragmentState
 import com.example.algchymns.ui.components.screens.home_screen.models.HomeFragmentsState
 import com.example.algchymns.ui.components.screens.home_screen.models.HymnSyncState
+import com.example.algchymns.ui.components.util.ObserveAsEvents
 import com.example.algchymns.ui.components.util.PreviewColumn
 import com.example.algchymns.ui.components.util.buttons.AppSnackBar
+import com.example.algchymns.ui.components.util.buttons.AppSnackBarVisuals
+import com.example.algchymns.ui.theme.colorDebit
+import com.example.algchymns.ui.theme.colorLife
+import com.example.algchymns.ui.theme.colorRaze
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.launch
 
 @Composable
@@ -47,6 +55,13 @@ fun HomeScreenRoot(
 
     val onSearchQueryChange = hymnViewModel::onSearchQueryChange
 
+    val refreshHymns = hymnViewModel::refreshHymns
+    val isRefreshingHymns by hymnViewModel.isRefreshingHymns.collectAsState()
+    val refreshEventsFlow = remember {
+        hymnViewModel.appEventsFlow
+            .filterIsInstance<HymnEvent.RefreshEvent>()
+    }
+
     HomeScreen(
         hymnSyncState = hymnSyncState,
         homeFragmentsState = homeFragmentsState,
@@ -56,6 +71,9 @@ fun HomeScreenRoot(
         handleSearchFocusChange = handleSearchFocusChange,
         onHymnClick = onHymnClick,
         hymnSearchFragmentState = hymnSearchFragmentState,
+        refreshHymns = refreshHymns,
+        isRefreshingHymns = isRefreshingHymns,
+        refreshEventsFlow = refreshEventsFlow,
     )
 }
 
@@ -70,6 +88,9 @@ fun HomeScreen(
     onHymnClick: (Hymn) -> Unit,
     retryHymnsDownload: () -> Unit,
     hymnSearchFragmentState: HymnSearchFragmentState,
+    refreshHymns: () -> Unit,
+    isRefreshingHymns: Boolean,
+    refreshEventsFlow: Flow<HymnEvent.RefreshEvent>,
 ) {
 
     Scaffold(
@@ -79,6 +100,7 @@ fun HomeScreen(
                 onSearchQueryChange = onSearchQueryChange,
                 navBack = navBack,
                 handleSearchFocusChange = handleSearchFocusChange,
+                onRefreshHymns = refreshHymns,
             )
         },
         containerColor = Color.Unspecified,
@@ -93,17 +115,38 @@ fun HomeScreen(
                 .padding(innerPadding)
             ,
         ) {
-            val snackbarHostState = remember {
+            val snackBarHostState = remember {
                 SnackbarHostState()
             }
 
             val scope = rememberCoroutineScope()
-            val showSnackBar: (String) -> Unit = { message ->
-                scope.launch {
-                    snackbarHostState.showSnackbar(
-                        message = message,
-                        duration = SnackbarDuration.Short,
-                    )
+
+            ObserveAsEvents(
+                flow = refreshEventsFlow
+            ) { event ->
+                when (event) {
+                    HymnEvent.RefreshEvent.Success -> {
+                        scope.launch {
+                            snackBarHostState.showSnackbar(
+                                AppSnackBarVisuals(
+                                    message = "refreshed.",
+                                    bgColor = colorRaze,
+                                    textColor = colorLife,
+                                )
+                            )
+                        }
+                    }
+                    is HymnEvent.RefreshEvent.Failed -> {
+                        scope.launch {
+                            snackBarHostState.showSnackbar(
+                                AppSnackBarVisuals(
+                                    message = event.message,
+                                    bgColor = colorDebit,
+                                    textColor = colorLife,
+                                )
+                            )
+                        }
+                    }
                 }
             }
             Box(
@@ -115,6 +158,7 @@ fun HomeScreen(
                         HymnListFragment(
                             hymnSyncState = hymnSyncState,
                             retryHymnsDownload = retryHymnsDownload,
+                            isRefreshingHymns = isRefreshingHymns,
                             onHymnClick = onHymnClick,
                         )
                     }
@@ -134,10 +178,17 @@ fun HomeScreen(
                 }
             }
             SnackbarHost(
-                hostState = snackbarHostState,
+                hostState = snackBarHostState,
                 snackbar = { data ->
+                    val visuals = data.visuals as? AppSnackBarVisuals
                     AppSnackBar(
                         text = data.visuals.message,
+                        bgColor = visuals?.bgColor,
+                        textColor = visuals?.textColor,
+                        modifier = Modifier
+                            .padding(
+                                top = 16.dp,
+                            )
                     )
                 }
             )

@@ -23,6 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.algchymns.R
+import com.example.algchymns.ui.components.screens.home_screen.models.DropdownMenuOption
 import com.example.algchymns.ui.components.screens.home_screen.models.HomeFragmentsState
 import com.example.algchymns.ui.components.util.AppDropdownMenu
 import com.example.algchymns.ui.components.util.AppIconButton
@@ -38,6 +39,7 @@ fun HomeScreenTopBar(
     onSearchQueryChange: (String) -> Unit,
     handleSearchFocusChange: (Boolean) -> Unit,
     navBack: () -> Unit,
+    onRefreshHymns: () -> Unit,
 ) {
 
     val searchFieldState = rememberCustomTextFieldState(
@@ -79,6 +81,13 @@ fun HomeScreenTopBar(
         previousFragmentsState = homeFragmentsState
     }
 
+    val dropdownOptions = listOf(
+        DropdownMenuOption(
+            label = "refresh hymns",
+            onClick = onRefreshHymns,
+        ),
+    )
+
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -116,7 +125,7 @@ fun HomeScreenTopBar(
                     .weight(1f)
             )
             AppDropdownMenu(
-                dropdownOptions = emptyList()
+                dropdownOptions = dropdownOptions
             )
         }
     }
@@ -127,11 +136,11 @@ fun HomeScreenTopBar(
 private fun HomeScreenTopBarPreview() {
     val homeFragmentsState = HomeFragmentsState.HymnList
     PreviewColumn {
-        HomeScreenTopBar(
-            homeFragmentsState = homeFragmentsState,
-            onSearchQueryChange = { _ -> },
-            navBack = {},
-            handleSearchFocusChange = {},
-        )
+//        HomeScreenTopBar(
+//            homeFragmentsState = homeFragmentsState,
+//            onSearchQueryChange = { _ -> },
+//            navBack = {},
+//            handleSearchFocusChange = {},
+//        )
     }
 }

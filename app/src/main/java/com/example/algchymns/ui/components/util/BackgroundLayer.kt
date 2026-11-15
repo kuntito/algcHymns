@@ -24,7 +24,7 @@ import com.example.algchymns.R
 @Composable
 fun BackgroundLayer(
     modifier: Modifier = Modifier,
-    isHymnsLoaded: Boolean,
+    showLogo: Boolean,
 ) {
     Box(
         modifier = modifier,
@@ -36,7 +36,7 @@ fun BackgroundLayer(
         ) {
             val animSpec = tween<Float>(600)
             AnimatedVisibility(
-                visible = isHymnsLoaded,
+                visible = showLogo,
                 enter = scaleIn(
                     animationSpec = tween(
                         600,

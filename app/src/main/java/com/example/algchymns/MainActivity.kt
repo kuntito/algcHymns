@@ -58,6 +58,9 @@ class MainActivity : ComponentActivity() {
         setContent {
             val hymnSyncState by hymnViewModel.hymnSyncState.collectAsState()
             val isHymnsLoaded = hymnSyncState is HymnSyncState.HymnsLoaded
+            val isRefreshingHymns by hymnViewModel.isRefreshingHymns.collectAsState()
+
+            val showLogo = isHymnsLoaded && !isRefreshingHymns
 
             AlgcHymnsTheme {
                 Box(
@@ -66,7 +69,7 @@ class MainActivity : ComponentActivity() {
                         .fillMaxSize()
                 ){
                     BackgroundLayer(
-                        isHymnsLoaded = isHymnsLoaded
+                        showLogo = showLogo
                     )
                     Box(
                         modifier = Modifier

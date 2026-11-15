@@ -14,8 +14,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.example.algchymns.R
 import com.example.algchymns.ui.components.screens.home_screen.models.DropdownMenuOption
 import com.example.algchymns.ui.components.screens.home_screen.models.dummyDropdownOptions
+import com.example.algchymns.ui.theme.colorCathedral
 import com.example.algchymns.ui.theme.colorHoly
-import com.example.algchymns.ui.theme.colorIju
 
 @Composable
 fun AppDropdownMenu(
@@ -47,7 +47,7 @@ fun AppDropdownMenu(
 
         DropdownMenu(
             expanded = isMenuVisible,
-            containerColor = colorIju,
+            containerColor = colorCathedral,
             onDismissRequest = hideMenu,
         ) {
             dropdownOptions.forEach { option ->

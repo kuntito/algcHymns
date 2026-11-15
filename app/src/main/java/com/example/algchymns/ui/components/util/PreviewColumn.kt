@@ -35,7 +35,7 @@ fun PreviewColumn(
             contentAlignment = Alignment.Center,
         ) {
             BackgroundLayer(
-                isHymnsLoaded = showWatermark
+                showLogo = showWatermark
             )
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,

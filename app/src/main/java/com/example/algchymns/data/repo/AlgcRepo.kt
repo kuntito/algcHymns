@@ -34,4 +34,16 @@ class AlgcRepo(
     suspend fun searchForHymns(query: String): List<HymnWithVersesEntity> {
         return hymnDao.searchForHymns(query)
     }
+
+    suspend fun refreshHymns(): List<HymnWithVersesEntity>? {
+        return try {
+            val response = algcDs.safeFetchAllHymns()
+            val maybeFetchedHymns = response?.allHymns ?: return null
+
+            hymnDao.replaceAllHymnsWithVerses(maybeFetchedHymns)
+            getCachedHymns()
+        } catch (e: Exception) {
+            null
+        }
+    }
 }
