@@ -8,8 +8,7 @@ import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
 
 object AlgcApiClient {
-    // TODO replace with stable base url
-    private const val BASE_URL = "https://19af-105-119-8-90.ngrok-free.app"
+    private const val BASE_URL = "https://algc-api-production-0f6d.up.railway.app"
 
     // JSON parser with Kotlin support, apparently, JS has this in-built, so i didn't have to do it.
     private val moshi = Moshi

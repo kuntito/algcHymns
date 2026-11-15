@@ -4,9 +4,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
@@ -21,6 +27,8 @@ import com.example.algchymns.ui.components.screens.home_screen.fragments.hymn_se
 import com.example.algchymns.ui.components.screens.home_screen.models.HomeFragmentsState
 import com.example.algchymns.ui.components.screens.home_screen.models.HymnSyncState
 import com.example.algchymns.ui.components.util.PreviewColumn
+import com.example.algchymns.ui.components.util.buttons.AppSnackBar
+import kotlinx.coroutines.launch
 
 @Composable
 fun HomeScreenRoot(
@@ -79,32 +87,60 @@ fun HomeScreen(
         ,
     ) { innerPadding ->
         Box(
+            contentAlignment = Alignment.TopCenter, // for error snackbar
             modifier = Modifier
+                .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp)
+            ,
         ) {
-            when(homeFragmentsState) {
-                HomeFragmentsState.HymnList -> {
-                    HymnListFragment(
-                        hymnSyncState = hymnSyncState,
-                        retryHymnsDownload = retryHymnsDownload,
-                        onHymnClick = onHymnClick,
-                    )
-                }
+            val snackbarHostState = remember {
+                SnackbarHostState()
+            }
 
-                HomeFragmentsState.HymnSearch -> {
-                    HymnSearchFragment(
-                        hymnSearchFragmentState = hymnSearchFragmentState,
-                        onHymnClick = onHymnClick,
-                    )
-                }
-
-                is HomeFragmentsState.HymnLyrics -> {
-                    HymnLyricsFragment(
-                        hymn = homeFragmentsState.hymn
+            val scope = rememberCoroutineScope()
+            val showSnackBar: (String) -> Unit = { message ->
+                scope.launch {
+                    snackbarHostState.showSnackbar(
+                        message = message,
+                        duration = SnackbarDuration.Short,
                     )
                 }
             }
+            Box(
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+            ) {
+                when(homeFragmentsState) {
+                    HomeFragmentsState.HymnList -> {
+                        HymnListFragment(
+                            hymnSyncState = hymnSyncState,
+                            retryHymnsDownload = retryHymnsDownload,
+                            onHymnClick = onHymnClick,
+                        )
+                    }
+
+                    HomeFragmentsState.HymnSearch -> {
+                        HymnSearchFragment(
+                            hymnSearchFragmentState = hymnSearchFragmentState,
+                            onHymnClick = onHymnClick,
+                        )
+                    }
+
+                    is HomeFragmentsState.HymnLyrics -> {
+                        HymnLyricsFragment(
+                            hymn = homeFragmentsState.hymn
+                        )
+                    }
+                }
+            }
+            SnackbarHost(
+                hostState = snackbarHostState,
+                snackbar = { data ->
+                    AppSnackBar(
+                        text = data.visuals.message,
+                    )
+                }
+            )
         }
     }
 }
