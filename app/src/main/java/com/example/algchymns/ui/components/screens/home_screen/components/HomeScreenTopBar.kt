@@ -40,6 +40,7 @@ fun HomeScreenTopBar(
     handleSearchFocusChange: (Boolean) -> Unit,
     navBack: () -> Unit,
     onRefreshHymns: () -> Unit,
+    onUpdateApp: (() -> Unit)?,
 ) {
 
     val searchFieldState = rememberCustomTextFieldState(
@@ -81,12 +82,22 @@ fun HomeScreenTopBar(
         previousFragmentsState = homeFragmentsState
     }
 
-    val dropdownOptions = listOf(
-        DropdownMenuOption(
-            label = "refresh hymns",
-            onClick = onRefreshHymns,
-        ),
-    )
+    val dropdownOptions = buildList {
+        add(
+            DropdownMenuOption(
+                label = "refresh hymns",
+                onClick = onRefreshHymns,
+            )
+        )
+        onUpdateApp?.let { fn ->
+            add(
+                DropdownMenuOption(
+                    label = "update app",
+                    onClick = fn,
+                )
+            )
+        }
+    }
 
     Row(
         verticalAlignment = Alignment.CenterVertically,

@@ -24,6 +24,10 @@ class HymnViewModel(
     private val eventChannel = Channel<AppEvent>()
     val appEventsFlow = eventChannel.receiveAsFlow()
 
+    private val _appUpdateUrl = MutableStateFlow<String?>(null)
+    val appUpdateUrl: StateFlow<String?>
+        get() = _appUpdateUrl
+
     private val _hymnSyncState = MutableStateFlow<HymnSyncState>(
         HymnSyncState.Idle
     )
@@ -72,6 +76,10 @@ class HymnViewModel(
             } else {
                 downloadHymns()
             }
+        }
+
+        viewModelScope.launch {
+            _appUpdateUrl.value = repo.getAppUpdateUrl()
         }
     }
 

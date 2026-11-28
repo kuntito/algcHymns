@@ -15,6 +15,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.algchymns.HymnViewModel
@@ -62,6 +63,13 @@ fun HomeScreenRoot(
             .filterIsInstance<HymnEvent.RefreshEvent>()
     }
 
+    val appUpdateUrl by hymnViewModel.appUpdateUrl.collectAsState()
+    val uriHandler = LocalUriHandler.current
+
+    val onUpdateApp: (() -> Unit)? = appUpdateUrl?.let { url ->
+        { uriHandler.openUri(url) }
+    }
+
     HomeScreen(
         hymnSyncState = hymnSyncState,
         homeFragmentsState = homeFragmentsState,
@@ -74,6 +82,7 @@ fun HomeScreenRoot(
         refreshHymns = refreshHymns,
         isRefreshingHymns = isRefreshingHymns,
         refreshEventsFlow = refreshEventsFlow,
+        onUpdateApp = onUpdateApp,
     )
 }
 
@@ -91,6 +100,7 @@ fun HomeScreen(
     refreshHymns: () -> Unit,
     isRefreshingHymns: Boolean,
     refreshEventsFlow: Flow<HymnEvent.RefreshEvent>,
+    onUpdateApp: (() -> Unit)?,
 ) {
 
     Scaffold(
@@ -101,6 +111,7 @@ fun HomeScreen(
                 navBack = navBack,
                 handleSearchFocusChange = handleSearchFocusChange,
                 onRefreshHymns = refreshHymns,
+                onUpdateApp = onUpdateApp,
             )
         },
         containerColor = Color.Unspecified,
